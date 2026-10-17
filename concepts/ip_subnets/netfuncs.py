@@ -2,27 +2,30 @@ import sys
 import json
 
 
-def find_broadcast(ip: str, slash: str) -> int:
+def find_directed_broadcast(ip: str, slash: str) -> int:
     """
-    Return broadcast ip address of any given subnet
+    Return directed broadcast ip address of any given subnet
     10.20.39.209/18 brd 10.20.63.255
     retain cidr bits from the left and replace the further ones with 1.
     i.e set all the host bits to 1.
+
+    Limited broadcast remains "255.255.255.255"
     """
     try:
         prefix = int(slash.split("/")[1])
+        # In case we had the subnet mask, we could do, (value | ~mask) & 0xFFFFFFFF
         return ipv4_to_value(ip) | (0xFFFFFFFF >> prefix)
     except Exception as e:
         print(e, file=sys.stderr)
     return 0
 
 
-def ipv4_to_value(ipv4_addr):
+def ipv4_to_value(ipv4_addr: str) -> int:
     """
     Convert a dots-and-numbers IP address to a single 32-bit numeric
     value of integer type. Returns an integer type.
-    Example:
         ipv4_addr: "255.255.0.0"
+    Example:
         return:    4294901760  (Which is 0xffff0000 hex)
     """
     values = [int(value) for value in ipv4_addr.split(".")]
@@ -38,7 +41,7 @@ def ipv4_to_value(ipv4_addr):
     return res
 
 
-def value_to_ipv4(addr):
+def value_to_ipv4(addr: int) -> str:
     """
     Convert a single 32-bit numeric value of integer type to a
     dots-and-numbers IP address. Returns a string type.
@@ -104,7 +107,7 @@ def ips_same_subnet(ip1, ip2, slash) -> bool:
     return get_network(ip_value_1, mask) == get_network(ip_value_2, mask)
 
 
-def get_network(ip_value, netmask):
+def get_network(ip_value: int, netmask: int) -> int:
     """
     Return the network portion of an address value as integer type.
 
