@@ -1,0 +1,17 @@
+[project]
+name = "wget"
+version = "0.1.0"
+description = "A small HTTP/HTTPS downloader built with Python sockets. It sends raw HTTP GET requests, supports TLS and redirects, and can download multiple URLs concurrently. Created as a learning project to explore sockets, HTTP response parsing, and connection handling"
+readme = "README.md"
+authors = [
+    { name = "KaoKsn", email = "mayurakrishna.25@proton.me" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+wget = "wget:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"

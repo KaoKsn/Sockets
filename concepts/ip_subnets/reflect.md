@@ -22,3 +22,11 @@ Convert /24 to a subnet mask(value)
 Get the host from the given IP and subnet mask
 
     IP & mask => subnet number.
+
+---
+
+What bitwise operations do you need to extract the second byte from the left (0xff) of the number 0x12ff5678?
+
+    y=0x12ff5678
+    y=(y >> 16) & 0xFF
+    print(f"{y:02x}")
