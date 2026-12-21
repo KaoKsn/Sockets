@@ -1,0 +1,36 @@
+project files:
+	https://beej.us/guide/bgnet0/source/exercises/select/select.zip
+
+spawning a thread per connection is costly.
+
+
+using select we can spawn a fixed number of threads and then monitor for sockets in each of the thread and then handle them.
+
+select() blocks until there is some incoming data.
+	how can the server then call accept() => won't the incoming connections have to wait.
+
+	accept() blocks, how can we get back to select()
+
+	sol:
+		add listening socket to the set.
+			ready-to-read then there's a new incoming request.
+
+core of any main loop that uses select
+
+add the listener socket to the set.
+
+main loop:
+	call select() and get the sockets that are ready to read.
+
+	for socket s in ready_to_read:
+
+		if s is the listener socket:
+			accept() a new connection
+			add the socket to the set.
+
+		else if it's a regular socket:
+			recv() data from the socket.
+
+			if bytes_read = 0:
+				client closed it sending side.
+				remove the socket from the set.
