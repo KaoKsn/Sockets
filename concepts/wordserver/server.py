@@ -10,7 +10,7 @@ WORD_LEN_SIZE = 2
 
 
 def usage():
-    print("usage: wordserver.py port", file=sys.stderr)
+    print("usage: server.py port", file=sys.stderr)
 
 
 def build_word_packet(word_count):
@@ -60,12 +60,22 @@ def main(argv):
 
         print(f"Got connection from {connection_info}")
 
-        word_list = send_words(new_s)
-
-        print(f"Sent words: {','.join(word_list)}")
+        word_list = []
+        try:
+            word_list = send_words(new_s)
+        except (ConnectionResetError, BrokenPipeError):
+            print(f"Connection Reset by Peer {connection_info}")
+        except OSError as e:
+            print(f"Socket error of: {connection_info}", e)
+        else:
+            print(f"Sent words: {','.join(word_list)}")
 
         new_s.close()
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        sys.exit(main(sys.argv))
+    except KeyboardInterrupt:
+        print("Bye..")
+        sys.exit(1)
