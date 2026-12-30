@@ -19,6 +19,7 @@ def compute_subnet_mask(cidr: str) -> int:
 def get_number_of_hosts(subnet_mask: int) -> int:
     # return max(0, 1 << (32 - prefix) - 2)
     return max(0, (~subnet_mask & 0xFFFFFFFF) + 1 - 2)
+    # 2 reserved: network id, directed broadcast.
 
 
 def get_directed_broadcast(ip: int, subnet_mask: int) -> int:
@@ -34,11 +35,22 @@ def perform_subnetting(addr: str, cidr: str, requirements: list):
         Given block 80.70.56.0/21.
         [500, 500, 250, 250, 50, 50, 50]
     """
-    list.sort(requirements, reverse=True)
+    requirements.sort(reverse=True)
 
     cidr_value = int(cidr)
     if cidr_value < 0 or cidr_value > 32:
         raise ValueError("Invalid CIDR. Subnetting failed.")
+
+    # Validate if the supplied IP is in network addr of the given cidr.
+    if ipv4_to_value(addr) & compute_subnet_mask(cidr) != ipv4_to_value(addr):
+        raise ValueError("Invalid Network Address")
+
+    print("\nISP Network Information")
+    print_subnet_info(ipv4_to_value(addr), compute_subnet_mask(cidr))
+
+    total_ips = 1 << (32 - cidr_value)
+    remaining_ips = total_ips
+
     # Start allocating from the largest requirement.
     current_ip = ipv4_to_value(addr)
     for requirement in requirements:
@@ -46,6 +58,12 @@ def perform_subnetting(addr: str, cidr: str, requirements: list):
         bits_required = math.ceil(math.log2(requirement))
         if 32 - bits_required < 0:
             raise ValueError("All requirements can't be satisfied")
+
+        requested_subnet_size = (1 << bits_required) & 0xFFFFFFFF
+
+        if requested_subnet_size > remaining_ips:
+            raise ValueError("Can't subnet further as per your requirements")
+
         prefix = 32 - bits_required
 
         current_subnet_mask = compute_subnet_mask(str(prefix))
@@ -53,6 +71,7 @@ def perform_subnetting(addr: str, cidr: str, requirements: list):
 
         # Move to the next logical address to continue subnetting.
         current_ip = get_directed_broadcast(current_ip, current_subnet_mask) + 1
+        remaining_ips -= requested_subnet_size
 
 
 def print_subnet_info(ip_value: int, subnet_mask: int):
@@ -79,8 +98,6 @@ def main():
         requirements = [int(requirement) for requirement in requirements]
 
         addr, cidr = addr_space.split("/")
-        print("\nISP Network Information")
-        print_subnet_info(ipv4_to_value(addr), compute_subnet_mask(cidr))
 
         perform_subnetting(addr, cidr, requirements)
     except Exception as e:
